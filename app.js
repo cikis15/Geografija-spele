@@ -1,43 +1,120 @@
 {
   const KEY = 'karogi-v1';
-  const pool = COUNTRIES.filter(c => c.groups.includes('es'));
-  const order = pool.map(c => c.code);
-  const name = Object.fromEntries(pool.map(c => [c.code, c.name]));
+  const SCREENS = ['menu', 'quiz', 'end', 'album'];
   const $ = id => document.getElementById(id);
-  let save = load(), session, current, busy = false;
+  const el = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  };
+  const flagImg = (code, alt = '') => {
+    const i = el('img');
+    i.src = 'flags/' + code + '.svg';
+    i.alt = alt;
+    return i;
+  };
+  // Progress ir kopīgs visām kopām un abiem režīmiem: Latvija, apgūta ES kopā, ir apgūta arī pasaulē.
+  // shortcut: viena kastīte uz valsti abiem virzieniem; ja "atrodi karogu" izrādās daudz grūtāks, glabāt atsevišķi.
+  let save = load(), session, current, busy = false, albumGroup = save.group;
 
   function load() {
+    const def = { boxes: {}, stars: 0, group: 'es', mode: 'flag' };
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
-      if (s && s.boxes && Number.isFinite(s.stars)) return s;
+      if (s && s.boxes && Number.isFinite(s.stars)) {
+        const out = { ...def, ...s };
+        if (!GROUPS[out.group]) out.group = 'es';
+        if (!['flag', 'name', 'mix'].includes(out.mode)) out.mode = 'flag';
+        return out;
+      }
     } catch {}
-    return { boxes: {}, stars: 0 };
+    return def;
   }
   function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} }
 
-  // 2. fāze: ieliec audio/lv.mp3 utt., un pareizās atbildes nosaukums tiks nolasīts. Ja faila nav, klusums.
+  // Skaņa: ieliec audio/lv.mp3 utt., un nosaukums tiks nolasīts. Ja faila nav, klusums.
   function playName(code) { new Audio('audio/' + code + '.mp3').play().catch(() => {}); }
 
+  function show(id) {
+    for (const s of SCREENS) $(s).hidden = s !== id;
+    $('home').hidden = id === 'menu';
+    $('dots').hidden = id !== 'quiz' && id !== 'end';
+    $('total').textContent = save.stars;
+  }
+
+  function setBar(bar, n, total) { bar.style.width = (100 * n / total) + '%'; }
+
+  // ---------- izvēlne ----------
+  function menu() {
+    for (const m of $('modes').children) m.setAttribute('aria-pressed', m.dataset.mode === save.mode);
+    $('groups').replaceChildren(...Object.entries(GROUPS).map(([k, g]) => {
+      const n = Quiz.learned(save.boxes, g.codes);
+      const b = el('button', 'group');
+      b.type = 'button';
+      b.dataset.group = k;
+      const icons = el('span', 'icons');
+      g.icons.forEach(c => icons.append(flagImg(c)));
+      const text = el('span', 'gtext');
+      const track = el('span', 'track');
+      const bar = el('span', 'bar');
+      setBar(bar, n, g.codes.length);
+      track.append(bar);
+      text.append(el('span', 'gname', g.name), el('span', 'gcount', 'Apgūti ' + n + ' no ' + g.codes.length), track);
+      b.append(icons, text);
+      return b;
+    }));
+    show('menu');
+  }
+
+  $('modes').addEventListener('click', e => {
+    const b = e.target.closest('.mode');
+    if (!b) return;
+    save.mode = b.dataset.mode;
+    store();
+    menu();
+  });
+  $('groups').addEventListener('click', e => {
+    const b = e.target.closest('.group');
+    if (!b) return;
+    save.group = b.dataset.group;
+    store();
+    startSession();
+  });
+
+  // ---------- spēle ----------
   function startSession() {
-    session = { results: [], last: null };
-    $('end').hidden = true;
-    $('quiz').hidden = false;
+    session = { results: [], last: null, codes: GROUPS[save.group].codes };
+    show('quiz');
     next();
   }
 
   function next() {
     if (session.results.length === Quiz.SESSION_LEN) return finish();
+    const order = session.codes;
     save.boxes = Quiz.introduce(save.boxes, order);
     const code = Quiz.pickCard(save.boxes, order, session.last);
+    const mode = save.mode === 'mix' ? (Math.random() < 0.5 ? 'flag' : 'name') : save.mode;
     session.last = code;
     current = { code, wrong: false };
-    $('flag').src = 'flags/' + code + '.svg';
-    $('answers').replaceChildren(...Quiz.options(code, order).map(c => {
-      const b = document.createElement('button');
+    $('quiz').className = mode === 'flag' ? 'by-flag' : 'by-name';
+    if (mode === 'flag') {
+      $('flag').src = 'flags/' + code + '.svg';
+      $('ask').textContent = 'KURAS VALSTS KAROGS?';
+    } else {
+      $('ask').textContent = 'ATRODI KAROGU:';
+      $('target').textContent = NAMES[code];
+    }
+    $('answers').replaceChildren(...Quiz.options(code, order).map((c, i) => {
+      const b = el('button', 'ans');
       b.type = 'button';
-      b.className = 'ans';
       b.dataset.code = c;
-      b.textContent = name[c];
+      if (mode === 'flag') b.textContent = NAMES[c];
+      else {
+        b.classList.add('fl');
+        b.setAttribute('aria-label', 'Karogs ' + (i + 1));
+        b.append(flagImg(c));
+      }
       return b;
     }));
     busy = false;
@@ -47,14 +124,14 @@
   function dots(popLast) {
     const r = session.results;
     $('dots').replaceChildren(...Array.from({ length: Quiz.SESSION_LEN }, (_, i) => {
-      const d = document.createElement('span');
-      d.className = 'dot' + (r[i] === true ? ' won' : r[i] === false ? ' miss' : i === r.length ? ' now' : '');
+      const d = el('span', 'dot' + (r[i] === true ? ' won' : r[i] === false ? ' miss' : i === r.length ? ' now' : ''), '★');
       if (popLast && i === r.length - 1 && r[i]) d.classList.add('pop');
-      d.textContent = '★';
       return d;
     }));
     $('total').textContent = save.stars;
   }
+
+  $('target').addEventListener('click', () => playName(current.code));
 
   $('answers').addEventListener('click', e => {
     const b = e.target.closest('.ans');
@@ -84,24 +161,62 @@
 
   function finish() {
     const won = session.results.filter(Boolean).length;
-    const n = Quiz.learned(save.boxes, order);
-    $('quiz').hidden = true;
-    $('end').hidden = false;
+    const n = Quiz.learned(save.boxes, session.codes);
+    show('end');
     $('cheer').textContent = won >= 8 ? 'LIELISKI!' : won >= 5 ? 'MALACIS!' : 'LABI, TURPINI!';
     $('won').textContent = won;
     $('word').textContent = won % 10 === 1 && won % 100 !== 11 ? 'ZVAIGZNI!' : 'ZVAIGZNES!';
-    $('learned').textContent = n + ' NO ' + order.length;
-    $('bar').style.width = (100 * n / order.length) + '%';
+    $('learned').textContent = n + ' NO ' + session.codes.length;
+    setBar($('bar'), n, session.codes.length);
     $('again').focus();
   }
 
   $('again').addEventListener('click', startSession);
-  $('reset').addEventListener('click', () => {
-    if (!confirm('Dzēst visu progresu un zvaigznes?')) return;
-    save = { boxes: {}, stars: 0 };
-    store();
-    startSession();
+  $('endMenu').addEventListener('click', menu);
+  $('home').addEventListener('click', menu);
+
+  // ---------- albums ----------
+  function album() {
+    const g = GROUPS[albumGroup];
+    $('albumChips').replaceChildren(...Object.entries(GROUPS).map(([k, gr]) => {
+      const c = el('button', 'chip', gr.name.toUpperCase());
+      c.type = 'button';
+      c.dataset.group = k;
+      c.setAttribute('aria-pressed', k === albumGroup);
+      return c;
+    }));
+    const n = Quiz.learned(save.boxes, g.codes);
+    $('albumCount').textContent = 'SAVĀKTI ' + n + ' NO ' + g.codes.length;
+    $('grid').replaceChildren(...g.codes.map(c => {
+      const box = save.boxes[c];
+      const state = box >= 3 ? 'got' : box != null ? 'seen' : 'new';
+      const card = el('button', 'card ' + state);
+      card.type = 'button';
+      card.dataset.code = c;
+      card.append(flagImg(c), el('span', '', state === 'new' ? '?' : NAMES[c]));
+      return card;
+    }));
+    show('album');
+  }
+
+  $('toAlbum').addEventListener('click', () => { albumGroup = save.group; album(); });
+  $('albumChips').addEventListener('click', e => {
+    const c = e.target.closest('.chip');
+    if (!c) return;
+    albumGroup = c.dataset.group;
+    album();
+  });
+  $('grid').addEventListener('click', e => {
+    const c = e.target.closest('.card');
+    if (c && !c.classList.contains('new')) playName(c.dataset.code);
   });
 
-  startSession();
+  $('reset').addEventListener('click', () => {
+    if (!confirm('Dzēst visu progresu un zvaigznes?')) return;
+    save = { ...save, boxes: {}, stars: 0 };
+    store();
+    menu();
+  });
+
+  menu();
 }
