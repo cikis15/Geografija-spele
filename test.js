@@ -1,12 +1,19 @@
 // Palaid: node test.js
 const assert = require('assert');
 const Quiz = require('./quiz.js');
-const COUNTRIES = require('./countries.js');
+const { NAMES, GROUPS } = require('./countries.js');
 const fs = require('fs');
 
-const order = COUNTRIES.filter(c => c.groups.includes('es')).map(c => c.code);
-assert.strictEqual(order.length, 27);
-for (const c of order) assert.ok(fs.existsSync(`${__dirname}/flags/${c}.svg`), `trūkst flags/${c}.svg`);
+// katrai kopai: nosaukumi un karogi visiem, bez dublikātiem
+for (const [k, g] of Object.entries(GROUPS)) {
+  assert.strictEqual(new Set(g.codes).size, g.codes.length, `dublikāts kopā ${k}`);
+  for (const c of [...g.codes, ...g.icons]) assert.ok(fs.existsSync(`${__dirname}/flags/${c}.svg`), `trūkst flags/${c}.svg`);
+  for (const c of g.codes) assert.ok(NAMES[c], `nav nosaukuma ${c}`);
+}
+assert.deepStrictEqual([GROUPS.es.codes.length, GROUPS.eiropa.codes.length, GROUPS.pasaule.codes.length], [27, 46, 60]);
+for (const c of GROUPS.es.codes) assert.ok(GROUPS.eiropa.codes.includes(c), `ES valsts ${c} nav Eiropā`);
+
+const order = GROUPS.es.codes;
 
 // sākumā 5 karogi, kastītē 0
 let b = Quiz.introduce({}, order);
@@ -44,6 +51,11 @@ for (let i = 0; i < 400; i++) {
   b = Quiz.grade(b, last, true);
 }
 assert.strictEqual(Object.keys(b).length, 27);
+
+// progress no citas kopas netraucē: ieviešana un izvēle skatās tikai uz šīs kopas karogiem
+const other = Quiz.introduce({ us: 5, jp: 5 }, order);
+assert.strictEqual(Object.keys(other).length, 7);
+assert.ok(order.includes(Quiz.pickCard(other, order, null)));
 assert.ok(Quiz.learned(b, order) >= 25, `apgūti tikai ${Quiz.learned(b, order)}`);
 
 console.log('OK');
