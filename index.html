@@ -36,6 +36,7 @@ img{display:block;max-width:100%}
 .dot.won{color:var(--gold)}
 .dot.miss{color:rgba(255,140,140,.55)}
 .dot.pop{animation:pop .5s ease-out}
+.dots.count{font-size:20px;white-space:pre;color:#fff}
 .total{flex:none;margin-left:auto;display:flex;align-items:center;gap:6px;font-size:22px;white-space:nowrap;background:var(--deep);border-radius:999px;padding:4px 14px}
 .total .s{color:var(--gold)}
 
@@ -146,7 +147,7 @@ h1{margin:0;font-size:clamp(44px,13vw,64px);line-height:1;color:var(--gold)}
   <p id="cheer" class="cheer">MALACIS!</p>
   <p class="big">TU SAVĀCI <b id="won">0</b> <span id="word">ZVAIGZNES</span></p>
   <div class="learn">
-    <p>APGŪTI KAROGI: <span id="learned"></span></p>
+    <p><span id="learnLabel">APGŪTI KAROGI</span>: <span id="learned"></span></p>
     <span class="track"><span id="bar" class="bar"></span></span>
   </div>
   <button id="again" class="wide white" type="button">SPĒLĒT VĒLREIZ</button>
@@ -160,8 +161,8 @@ h1{margin:0;font-size:clamp(44px,13vw,64px);line-height:1;color:var(--gold)}
   <div id="grid" class="grid"></div>
 </main>
 
-<script src="countries.js?v=4"></script>
-<script src="quiz.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="countries.js?v=5"></script>
+<script src="quiz.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

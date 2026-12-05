@@ -16,7 +16,7 @@
   };
   // Progress ir kopīgs visām kopām un abiem režīmiem: Latvija, apgūta ES kopā, ir apgūta arī pasaulē.
   // shortcut: viena kastīte uz valsti abiem virzieniem; ja "atrodi karogu" izrādās daudz grūtāks, glabāt atsevišķi.
-  let save = load(), session, current, busy = false, albumGroup = save.group;
+  let save = load(), session, current, busy = false, albumGroup;
 
   function load() {
     const def = { boxes: {}, stars: 0, group: 'es', mode: 'flag' };
@@ -60,7 +60,8 @@
       const bar = el('span', 'bar');
       setBar(bar, n, g.codes.length);
       track.append(bar);
-      text.append(el('span', 'gname', g.name), el('span', 'gcount', 'Apgūti ' + n + ' no ' + g.codes.length), track);
+      if (g.expert) text.append(el('span', 'gname', g.name), el('span', 'gcount', g.len + ' jautājumi no visiem ' + g.codes.length + ' karogiem'));
+      else text.append(el('span', 'gname', g.name), el('span', 'gcount', 'Apgūti ' + n + ' no ' + g.codes.length), track);
       b.append(icons, text);
       return b;
     }));
@@ -84,16 +85,25 @@
 
   // ---------- spēle ----------
   function startSession() {
-    session = { results: [], last: null, codes: GROUPS[save.group].codes };
+    const g = GROUPS[save.group];
+    session = {
+      results: [], last: null, codes: g.codes,
+      len: g.len || Quiz.SESSION_LEN,
+      deck: g.expert ? Quiz.randomRound(g.codes, g.len) : null, // ekspertiem: iepriekš sajaukta kārta
+    };
     show('quiz');
     next();
   }
 
   function next() {
-    if (session.results.length === Quiz.SESSION_LEN) return finish();
+    if (session.results.length === session.len) return finish();
     const order = session.codes;
-    save.boxes = Quiz.introduce(save.boxes, order);
-    const code = Quiz.pickCard(save.boxes, order, session.last);
+    let code;
+    if (session.deck) code = session.deck[session.results.length];
+    else {
+      save.boxes = Quiz.introduce(save.boxes, order);
+      code = Quiz.pickCard(save.boxes, order, session.last);
+    }
     const mode = save.mode === 'mix' ? (Math.random() < 0.5 ? 'flag' : 'name') : save.mode;
     session.last = code;
     current = { code, wrong: false };
@@ -123,6 +133,13 @@
 
   function dots(popLast) {
     const r = session.results;
+    $('total').textContent = save.stars;
+    $('dots').classList.toggle('count', session.len > Quiz.SESSION_LEN);
+    if (session.len > Quiz.SESSION_LEN) {
+      // 50 zvaigznes neietilpst rindā: rāda skaitītāju
+      $('dots').textContent = Math.min(r.length + 1, session.len) + ' / ' + session.len + '   ★ ' + r.filter(Boolean).length;
+      return;
+    }
     $('dots').replaceChildren(...Array.from({ length: Quiz.SESSION_LEN }, (_, i) => {
       const d = el('span', 'dot' + (r[i] === true ? ' won' : r[i] === false ? ' miss' : i === r.length ? ' now' : ''), '★');
       if (popLast && i === r.length - 1 && r[i]) d.classList.add('pop');
@@ -152,7 +169,7 @@
     if (!current.wrong) b.classList.add('star');
     playName(current.code);
     if (!current.wrong) save.stars++;
-    save.boxes = Quiz.grade(save.boxes, current.code, !current.wrong);
+    if (!session.deck) save.boxes = Quiz.grade(save.boxes, current.code, !current.wrong);
     session.results.push(!current.wrong);
     store();
     dots(true);
@@ -161,13 +178,17 @@
 
   function finish() {
     const won = session.results.filter(Boolean).length;
-    const n = Quiz.learned(save.boxes, session.codes);
+    const share = won / session.len;
+    // ekspertiem rāda pareizās atbildes, citiem apgūtos karogus
+    const n = session.deck ? won : Quiz.learned(save.boxes, session.codes);
+    const of = session.deck ? session.len : session.codes.length;
     show('end');
-    $('cheer').textContent = won >= 8 ? 'LIELISKI!' : won >= 5 ? 'MALACIS!' : 'LABI, TURPINI!';
+    $('cheer').textContent = share >= 0.8 ? 'LIELISKI!' : share >= 0.5 ? 'MALACIS!' : 'LABI, TURPINI!';
+    $('learnLabel').textContent = session.deck ? 'PAREIZI' : 'APGŪTI KAROGI';
     $('won').textContent = won;
     $('word').textContent = won % 10 === 1 && won % 100 !== 11 ? 'ZVAIGZNI!' : 'ZVAIGZNES!';
-    $('learned').textContent = n + ' NO ' + session.codes.length;
-    setBar($('bar'), n, session.codes.length);
+    $('learned').textContent = n + ' NO ' + of;
+    setBar($('bar'), n, of);
     $('again').focus();
   }
 
@@ -178,7 +199,7 @@
   // ---------- albums ----------
   function album() {
     const g = GROUPS[albumGroup];
-    $('albumChips').replaceChildren(...Object.entries(GROUPS).map(([k, gr]) => {
+    $('albumChips').replaceChildren(...Object.entries(GROUPS).filter(([, gr]) => !gr.expert).map(([k, gr]) => {
       const c = el('button', 'chip', gr.name.toUpperCase());
       c.type = 'button';
       c.dataset.group = k;
@@ -201,7 +222,7 @@
     show('album');
   }
 
-  $('toAlbum').addEventListener('click', () => { albumGroup = save.group; album(); });
+  $('toAlbum').addEventListener('click', () => { albumGroup = GROUPS[save.group].expert ? 'visa' : save.group; album(); });
   $('albumChips').addEventListener('click', e => {
     const c = e.target.closest('.chip');
     if (!c) return;

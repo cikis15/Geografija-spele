@@ -76,4 +76,8 @@ GROUPS.visa = {
   codes: [...new Set([...GROUPS.pasaule.codes, ...GROUPS.eiropa.codes, ...Object.keys(NAMES)])],
 };
 
+// Ekspertiem: 50 jautājumi pēc kārtas no visiem karogiem, pilnīgi nejauši, bez pakāpeniskas ieviešanas.
+// Leitnera progresu neietekmē, lai nejauki iesācēja kopu secību.
+GROUPS.eksperti = { name: 'Ekspertiem', icons: ['bt', 'np', 'ki'], codes: GROUPS.visa.codes, expert: true, len: 50 };
+
 if (typeof module !== 'undefined') module.exports = { NAMES, GROUPS };

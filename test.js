@@ -10,7 +10,7 @@ for (const [k, g] of Object.entries(GROUPS)) {
   for (const c of [...g.codes, ...g.icons]) assert.ok(fs.existsSync(`${__dirname}/flags/${c}.svg`), `trūkst flags/${c}.svg`);
   for (const c of g.codes) assert.ok(NAMES[c], `nav nosaukuma ${c}`);
 }
-assert.deepStrictEqual(Object.values(GROUPS).map(g => g.codes.length), [27, 46, 60, 197]);
+assert.deepStrictEqual(Object.values(GROUPS).map(g => g.codes.length), [27, 46, 60, 197, 197]);
 for (const c of [...GROUPS.eiropa.codes, ...GROUPS.pasaule.codes]) assert.ok(GROUPS.visa.codes.includes(c), `${c} nav visā pasaulē`);
 assert.deepStrictEqual(GROUPS.visa.codes.slice(0, 5), GROUPS.pasaule.codes.slice(0, 5));
 for (const c of GROUPS.es.codes) assert.ok(GROUPS.eiropa.codes.includes(c), `ES valsts ${c} nav Eiropā`);
@@ -59,5 +59,11 @@ const other = Quiz.introduce({ us: 5, jp: 5 }, order);
 assert.strictEqual(Object.keys(other).length, 7);
 assert.ok(order.includes(Quiz.pickCard(other, order, null)));
 assert.ok(Quiz.learned(b, order) >= 25, `apgūti tikai ${Quiz.learned(b, order)}`);
+
+// ekspertu kārta: 50 dažādi karogi no visas pasaules
+const round = Quiz.randomRound(GROUPS.eksperti.codes, GROUPS.eksperti.len);
+assert.strictEqual(round.length, 50);
+assert.strictEqual(new Set(round).size, 50);
+assert.ok(round.every(c => GROUPS.visa.codes.includes(c)));
 
 console.log('OK');

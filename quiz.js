@@ -38,9 +38,12 @@ const Quiz = (() => {
 
   const grade = (boxes, code, ok) => ({ ...boxes, [code]: ok ? Math.min(boxes[code] + 1, MAX_BOX) : 0 });
 
+  // Ekspertu kārta: n dažādi karogi nejaušā secībā, bez atkārtojumiem.
+  const randomRound = (order, n, rnd = Math.random) => shuffle(order, rnd).slice(0, n);
+
   const learned = (boxes, order) => order.filter(c => boxes[c] >= LEARNED_BOX).length;
 
-  return { SESSION_LEN, introduce, pickCard, options, grade, learned };
+  return { SESSION_LEN, introduce, pickCard, options, grade, learned, randomRound };
 })();
 
 if (typeof module !== 'undefined') module.exports = Quiz;

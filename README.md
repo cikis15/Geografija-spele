@@ -5,6 +5,7 @@ Karogu minēšanas spēle bērnam, latviski, ar nosaukumiem LIELAJIEM BURTIEM un
 **Spēlēt:** https://cikis15.github.io/Karogi-spele/ (GitHub Pages atjaunojas pēc katra `git push` uz `master`)
 
 - **Kopas:** Eiropas Savienība (27), Eiropa (46), Pasaule (60 zināmākās valstis), Visa pasaule (197: ANO dalībvalstis + Vatikāns, Kosova, Palestīna, Taivāna).
+- **Ekspertiem:** 50 jautājumi pēc kārtas no visiem 197 karogiem, pilnīgi nejauši, bez atkārtojumiem un bez pakāpeniskas ieviešanas. Dod zvaigznes, bet nemaina apgūto karogu progresu.
 - **Režīmi:** “Mini valsti” (karogs → 4 nosaukumi), “Atrodi karogu” (nosaukums → 4 karogi, lasīšanas prakse), “Jaukti”.
 - **Albums:** visi kopas karogi. Apgūtie ar ★, redzētie krāsaini, vēl neredzētie pelēki ar “?”.
 - **Mācīšanās:** Leitnera kastītes. Sākumā 5 karogi, jaunu pievieno, kad nedrošo paliek mazāk par 3. Karogs skaitās apgūts pēc 3 pareizām atbildēm pēc kārtas. Progress ir kopīgs visām kopām un režīmiem.
