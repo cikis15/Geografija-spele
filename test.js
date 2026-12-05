@@ -10,7 +10,7 @@ for (const [k, g] of Object.entries(GROUPS)) {
   for (const c of [...g.codes, ...g.icons]) assert.ok(fs.existsSync(`${__dirname}/flags/${c}.svg`), `trūkst flags/${c}.svg`);
   for (const c of g.codes) assert.ok(NAMES[c], `nav nosaukuma ${c}`);
 }
-assert.deepStrictEqual(Object.values(GROUPS).map(g => g.codes.length), [27, 46, 60, 197, 197]);
+assert.deepStrictEqual(Object.values(GROUPS).map(g => g.codes.length), [27, 46, 48, 60, 197, 197]);
 for (const c of [...GROUPS.eiropa.codes, ...GROUPS.pasaule.codes]) assert.ok(GROUPS.visa.codes.includes(c), `${c} nav visā pasaulē`);
 assert.deepStrictEqual(GROUPS.visa.codes.slice(0, 5), GROUPS.pasaule.codes.slice(0, 5));
 for (const c of GROUPS.es.codes) assert.ok(GROUPS.eiropa.codes.includes(c), `ES valsts ${c} nav Eiropā`);
@@ -65,5 +65,35 @@ const round = Quiz.randomRound(GROUPS.eksperti.codes, GROUPS.eksperti.len);
 assert.strictEqual(round.length, 50);
 assert.strictEqual(new Set(round).size, 50);
 assert.ok(round.every(c => GROUPS.visa.codes.includes(c)));
+
+// progresa pārnešana no vecā formāta (tikai karogi) uz tēmām
+const TM = { karogi: ['flag', 'name', 'mix'], galvaspilsetas: ['capital', 'country', 'mix'] };
+const GK = Object.keys(GROUPS);
+const m1 = Quiz.migrate({ boxes: { lv: 3, lt: 1 }, stars: 42, group: 'eiropa', mode: 'name' }, TM, GK);
+assert.deepStrictEqual(m1.boxes, { karogi: { lv: 3, lt: 1 }, galvaspilsetas: {} });
+assert.deepStrictEqual(m1.modes, { karogi: 'name', galvaspilsetas: 'capital' });
+assert.strictEqual(m1.stars, 42);
+assert.strictEqual(m1.group, 'eiropa');
+assert.strictEqual(m1.topic, 'karogi');
+// jaunais formāts paliek kā ir
+const m2 = Quiz.migrate({ boxes: { karogi: { lv: 2 }, galvaspilsetas: { lv: 1 } }, stars: 5, group: 'azija', topic: 'galvaspilsetas', modes: { karogi: 'mix', galvaspilsetas: 'country' } }, TM, GK);
+assert.deepStrictEqual(m2.boxes, { karogi: { lv: 2 }, galvaspilsetas: { lv: 1 } });
+assert.deepStrictEqual(m2.modes, { karogi: 'mix', galvaspilsetas: 'country' });
+assert.strictEqual(m2.topic, 'galvaspilsetas');
+// bojāti vai tukši dati nenogāž spēli
+for (const bad of [null, 'x', 42, {}, { boxes: 'x', stars: -1, group: 'nav', topic: 'nav', modes: { karogi: 'nav' } }]) {
+  const m = Quiz.migrate(bad, TM, GK);
+  assert.deepStrictEqual(m.boxes, { karogi: {}, galvaspilsetas: {} });
+  assert.strictEqual(m.stars, 0);
+  assert.strictEqual(m.group, 'es');
+  assert.strictEqual(m.topic, 'karogi');
+  assert.strictEqual(m.modes.karogi, 'flag');
+}
+
+// galvaspilsētas: visām valstīm, izņemot strīdīgās
+const { CAPITALS } = require('./countries.js');
+assert.deepStrictEqual(GROUPS.visa.codes.filter(c => !(c in CAPITALS)), ['il', 'ps']);
+assert.strictEqual(new Set(Object.values(CAPITALS)).size, Object.keys(CAPITALS).length, 'divām valstīm vienāda galvaspilsēta');
+assert.strictEqual(GROUPS.azija.codes.length, 48);
 
 console.log('OK');

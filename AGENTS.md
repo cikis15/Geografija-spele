@@ -1,10 +1,10 @@
 # Norādes aģentiem (Claude, Copilot u.c.)
 
-Karogu minēšanas spēle bērnam latviski. Statiski faili (`index.html`, `app.js`, `quiz.js`, `countries.js`, `flags/`), bez servera un būvēšanas. Pārbaude: `node test.js`.
+Ģeogrāfijas spēle bērnam latviski (karogi, galvaspilsētas; vēlāk citas tēmas). Statiski faili (`index.html`, `app.js`, `quiz.js`, `countries.js`, `flags/`, `fonts/`), bez servera un būvēšanas. Pārbaude: `node test.js`.
 
 ## Šis repo ir PUBLISKS
 
-Repo `cikis15/Karogi-spele` ir publisks, un GitHub Pages to publicē internetā: https://cikis15.github.io/Karogi-spele/. Viss, kas nonāk commitā, ir publiski redzams uz visiem laikiem, arī git vēsturē pēc dzēšanas. Tāpēc drošību un privātumu pārbaudi rūpīgāk nekā parasti.
+Repo `cikis15/Geografija-spele` ir publisks, un GitHub Pages to publicē internetā: https://cikis15.github.io/Geografija-spele/. Viss, kas nonāk commitā, ir publiski redzams uz visiem laikiem, arī git vēsturē pēc dzēšanas. Tāpēc drošību un privātumu pārbaudi rūpīgāk nekā parasti.
 
 Pirms katra commit un push pārskati `git diff --staged` un pārliecinies, ka nekas no šī saraksta neiekļūst repo:
 - personīgi dati: ģimenes vārdi (īpaši bērna), e-pasti, tālruņi, adreses, atrašanās vieta;

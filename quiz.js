@@ -41,9 +41,32 @@ const Quiz = (() => {
   // Ekspertu kārta: n dažādi karogi nejaušā secībā, bez atkārtojumiem.
   const randomRound = (order, n, rnd = Math.random) => shuffle(order, rnd).slice(0, n);
 
+  // Saglabātā progresa nolasīšana. Vecais formāts { boxes: { lv: 2 }, mode } bija tikai karogiem:
+  // to pārnes uz { boxes: { karogi: {...} }, modes: { karogi } }, lai dēla progress nepazūd.
+  // topicModes: { karogi: ['flag', 'name', 'mix'], ... }; pirmais režīms ir noklusējums.
+  function migrate(raw, topicModes, groupKeys) {
+    const s = raw && typeof raw === 'object' ? raw : {};
+    const rawBoxes = s.boxes && typeof s.boxes === 'object' ? s.boxes : {};
+    const old = Object.values(rawBoxes).some(v => typeof v === 'number');
+    const boxes = old ? { karogi: rawBoxes } : { ...rawBoxes };
+    const modes = s.modes && typeof s.modes === 'object' ? { ...s.modes } : {};
+    if (typeof s.mode === 'string' && !s.modes) modes.karogi = s.mode;
+    const topics = Object.keys(topicModes);
+    for (const t of topics) {
+      if (!boxes[t] || typeof boxes[t] !== 'object') boxes[t] = {};
+      if (!topicModes[t].includes(modes[t])) modes[t] = topicModes[t][0];
+    }
+    return {
+      boxes, modes,
+      stars: Number.isFinite(s.stars) && s.stars >= 0 ? s.stars : 0,
+      group: groupKeys.includes(s.group) ? s.group : groupKeys[0],
+      topic: topics.includes(s.topic) ? s.topic : topics[0],
+    };
+  }
+
   const learned = (boxes, order) => order.filter(c => boxes[c] >= LEARNED_BOX).length;
 
-  return { SESSION_LEN, introduce, pickCard, options, grade, learned, randomRound };
+  return { SESSION_LEN, introduce, pickCard, options, grade, learned, randomRound, migrate };
 })();
 
 if (typeof module !== 'undefined') module.exports = Quiz;
