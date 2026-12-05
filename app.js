@@ -1,4 +1,5 @@
-{
+// Funkcija, nevis { } bloks: iOS 16 Safari blokā deklarētās funkcijas neredz bloka const (ReferenceError).
+(() => {
   const KEY = 'karogi-v1';
   const SCREENS = ['home', 'topic', 'quiz', 'end', 'album'];
   const $ = id => document.getElementById(id);
@@ -328,4 +329,4 @@
   });
 
   home();
-}
+})();
