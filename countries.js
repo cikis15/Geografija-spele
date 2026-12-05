@@ -19,6 +19,31 @@ const NAMES = {
   kz: 'Kazahstāna', mn: 'Mongolija', np: 'Nepāla', ge: 'Gruzija', eg: 'Ēģipte', ma: 'Maroka',
   ng: 'Nigērija', ke: 'Kenija', za: 'Dienvidāfrika', et: 'Etiopija', gh: 'Gana',
   au: 'Austrālija', nz: 'Jaunzēlande',
+  // visa pasaule (ANO dalībvalstis + Vatikāns, Kosova, Palestīna, Taivāna)
+  ir: 'Irāna', iq: 'Irāka', ae: 'Apvienotie Arābu Emirāti', qa: 'Katara', af: 'Afganistāna',
+  sy: 'Sīrija', jo: 'Jordānija', lb: 'Libāna', kp: 'Ziemeļkoreja', sg: 'Singapūra',
+  my: 'Malaizija', lk: 'Šrilanka', bd: 'Bangladeša', tw: 'Taivāna', ve: 'Venecuēla',
+  ec: 'Ekvadora', bo: 'Bolīvija', uy: 'Urugvaja', py: 'Paragvaja', cr: 'Kostarika',
+  pa: 'Panama', do: 'Dominikāna', ht: 'Haiti', dz: 'Alžīrija', tn: 'Tunisija', ly: 'Lībija',
+  sd: 'Sudāna', tz: 'Tanzānija', ug: 'Uganda', cm: 'Kamerūna', ci: 'Kotdivuāra',
+  sn: 'Senegāla', cd: 'Kongo DR', ao: 'Angola', mz: 'Mozambika', mg: 'Madagaskara',
+  zw: 'Zimbabve', zm: 'Zambija', bw: 'Botsvāna', na: 'Namībija', am: 'Armēnija',
+  az: 'Azerbaidžāna', uz: 'Uzbekistāna', kg: 'Kirgizstāna', tj: 'Tadžikistāna',
+  tm: 'Turkmenistāna', kw: 'Kuveita', om: 'Omāna', ye: 'Jemena', bh: 'Bahreina', mm: 'Mjanma',
+  kh: 'Kambodža', la: 'Laosa', bn: 'Bruneja', bt: 'Butāna', mv: 'Maldīvija',
+  tl: 'Austrumtimora', ps: 'Palestīna', fj: 'Fidži', pg: 'Papua-Jaungvineja', ws: 'Samoa',
+  to: 'Tonga', gt: 'Gvatemala', hn: 'Hondurasa', sv: 'Salvadora', ni: 'Nikaragva',
+  bs: 'Bahamas', bb: 'Barbadosa', tt: 'Trinidāda un Tobāgo', bz: 'Beliza', gy: 'Gajāna',
+  sr: 'Surinama', rw: 'Ruanda', so: 'Somālija', ss: 'Dienvidsudāna', er: 'Eritreja',
+  dj: 'Džibutija', ml: 'Mali', ne: 'Nigēra', td: 'Čada', bf: 'Burkinafaso', mr: 'Mauritānija',
+  gm: 'Gambija', gw: 'Gvineja-Bisava', gn: 'Gvineja', sl: 'Sjerraleone', lr: 'Libērija',
+  tg: 'Togo', bj: 'Benina', ga: 'Gabona', gq: 'Ekvatoriālā Gvineja', cg: 'Kongo',
+  cf: 'Centrālāfrikas Republika', bi: 'Burundija', mw: 'Malāvija', ls: 'Lesoto',
+  sz: 'Esvatini', km: 'Komoru Salas', mu: 'Maurīcija', sc: 'Seišelas', cv: 'Kaboverde',
+  st: 'Santome un Prinsipi', lc: 'Sentlūsija', vc: 'Sentvinsenta un Grenadīnas', gd: 'Grenāda',
+  ag: 'Antigva un Barbuda', dm: 'Dominika', kn: 'Sentkitsa un Nevisa', vu: 'Vanuatu',
+  sb: 'Zālamana Salas', ki: 'Kiribati', mh: 'Māršala Salas', fm: 'Mikronēzija', pw: 'Palau',
+  nr: 'Nauru', tv: 'Tuvalu',
 };
 
 // Kopas. Secība nosaka, kurā kārtībā karogi tiek ieviesti: pirmie 5 ir sākuma komplekts
@@ -43,6 +68,12 @@ const GROUPS = {
       'sa', 'il', 'th', 'vn', 'id', 'ph', 'pk', 'kz', 'mn', 'np', 'ge', 'cl', 'co', 'pe', 'cu',
       'jm'],
   },
+};
+
+// Visa pasaule: vispirms zināmākās (Pasaule, tad Eiropa), pēc tam pārējās NAMES secībā.
+GROUPS.visa = {
+  name: 'Visa pasaule', icons: ['un'],
+  codes: [...new Set([...GROUPS.pasaule.codes, ...GROUPS.eiropa.codes, ...Object.keys(NAMES)])],
 };
 
 if (typeof module !== 'undefined') module.exports = { NAMES, GROUPS };

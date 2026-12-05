@@ -2,7 +2,7 @@
 
 Karogu minēšanas spēle bērnam, latviski, ar nosaukumiem LIELAJIEM BURTIEM un zvaigznēm par pareizām atbildēm.
 
-- **Kopas:** Eiropas Savienība (27), Eiropa (46), Pasaule (60 zināmākās valstis).
+- **Kopas:** Eiropas Savienība (27), Eiropa (46), Pasaule (60 zināmākās valstis), Visa pasaule (197: ANO dalībvalstis + Vatikāns, Kosova, Palestīna, Taivāna).
 - **Režīmi:** “Mini valsti” (karogs → 4 nosaukumi), “Atrodi karogu” (nosaukums → 4 karogi, lasīšanas prakse), “Jaukti”.
 - **Albums:** visi kopas karogi. Apgūtie ar ★, redzētie krāsaini, vēl neredzētie pelēki ar “?”.
 - **Mācīšanās:** Leitnera kastītes. Sākumā 5 karogi, jaunu pievieno, kad nedrošo paliek mazāk par 3. Karogs skaitās apgūts pēc 3 pareizām atbildēm pēc kārtas. Progress ir kopīgs visām kopām un režīmiem.

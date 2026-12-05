@@ -10,7 +10,9 @@ for (const [k, g] of Object.entries(GROUPS)) {
   for (const c of [...g.codes, ...g.icons]) assert.ok(fs.existsSync(`${__dirname}/flags/${c}.svg`), `trūkst flags/${c}.svg`);
   for (const c of g.codes) assert.ok(NAMES[c], `nav nosaukuma ${c}`);
 }
-assert.deepStrictEqual([GROUPS.es.codes.length, GROUPS.eiropa.codes.length, GROUPS.pasaule.codes.length], [27, 46, 60]);
+assert.deepStrictEqual(Object.values(GROUPS).map(g => g.codes.length), [27, 46, 60, 197]);
+for (const c of [...GROUPS.eiropa.codes, ...GROUPS.pasaule.codes]) assert.ok(GROUPS.visa.codes.includes(c), `${c} nav visā pasaulē`);
+assert.deepStrictEqual(GROUPS.visa.codes.slice(0, 5), GROUPS.pasaule.codes.slice(0, 5));
 for (const c of GROUPS.es.codes) assert.ok(GROUPS.eiropa.codes.includes(c), `ES valsts ${c} nav Eiropā`);
 
 const order = GROUPS.es.codes;

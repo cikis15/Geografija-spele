@@ -193,7 +193,9 @@
       const card = el('button', 'card ' + state);
       card.type = 'button';
       card.dataset.code = c;
-      card.append(flagImg(c), el('span', '', state === 'new' ? '?' : NAMES[c]));
+      const img = flagImg(c);
+      img.loading = 'lazy'; // visā pasaulē ~200 karogu, ielādē tikai redzamos
+      card.append(img, el('span', '', state === 'new' ? '?' : NAMES[c]));
       return card;
     }));
     show('album');
