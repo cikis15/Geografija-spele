@@ -33,6 +33,7 @@ Augšupielādē visus failus, izņemot `test.js`, `README.md`, `.git/` un `.clau
 - `countries.js`: valstu nosaukumi (`NAMES`) un kopas (`GROUPS`). Secība kopā nosaka, kurā kārtībā karogi tiek ieviesti. Jaunu valsti pievieno ar nosaukumu `NAMES`, kodu kopā un `flags/xx.svg`.
 - `quiz.js`: mācīšanās loģika (bez lapas).
 - `app.js`, `index.html`: ekrāni (izvēlne, spēle, beigas, albums).
+- `fonts/`: fonts [Andika](https://software.sil.org/andika/) (SIL Open Font License, sk. `fonts/OFL.txt`), glabāts lokāli, lai spēle neko nesūtītu Google.
 - `flags/`: karogi no [flag-icons](https://github.com/lipis/flag-icons) 7.6.0 (MIT, sk. `flags/LICENSE`).
 - `audio/` (vēl nav): ieliec `lv.mp3`, `lt.mp3` utt. Nosaukums tiks nolasīts pēc pareizas atbildes, uzspiežot nosaukumu režīmā “Atrodi karogu” un uzspiežot karogu albumā.
 

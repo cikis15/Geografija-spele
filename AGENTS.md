@@ -18,6 +18,6 @@ Commitu autora e-pastam jābūt GitHub noreply adresei, nevis personīgajai.
 ## Bērns ir lietotājs
 
 - Nekādas analītikas, trekeru, reklāmu vai datu vākšanas. Progress paliek tikai pārlūka `localStorage`.
-- Vienīgais ārējais resurss ir Google Fonts (Andika). Jaunus ārējus skriptus, fontus vai pieprasījumus pievieno tikai ar pamatojumu un lietotāja ziņu.
+- Spēle neielādē neko no citiem serveriem: fonts Andika ir lokāli `fonts/` mapē (nevis no Google Fonts). Jaunus ārējus skriptus, fontus vai pieprasījumus nepievieno bez lietotāja piekrišanas.
 - Lejupielādētus failus (piem. karogu SVG) pirms commit pārbaudi, vai tajos nav `<script>`, notikumu atribūtu (`on...=`) vai ārēju saišu, un saglabā to licenci.
 - Ja rodas šaubas, vai kaut ko drīkst publicēt, vispirms jautā lietotājam.
